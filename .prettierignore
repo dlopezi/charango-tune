@@ -4,3 +4,4 @@ test-results/
 package-lock.json
 app/icons/
 .claude/
+.scratch/
