@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#14110f">
+  <title>Afinador de charango</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Afinador de charango</h1>
+      <div class="modes" role="tablist">
+        <button id="mode-charango" class="active" role="tab">Charango</button>
+        <button id="mode-chromatic" role="tab">Cromático</button>
+      </div>
+    </header>
+
+    <section class="display">
+      <div class="meter">
+        <div class="ticks" id="ticks"></div>
+        <div class="target-line"></div>
+        <div class="bubble" id="bubble"><span id="note">–</span></div>
+      </div>
+      <div class="status" id="status">Activá el micrófono para empezar</div>
+      <div class="freq" id="freq">&nbsp;</div>
+    </section>
+
+    <section class="head" id="head">
+      <div class="head-bar">
+        <label class="switch">
+          <input type="checkbox" id="auto" checked>
+          <span class="slider"></span>
+          <span class="switch-label">Automático</span>
+        </label>
+        <button class="link" id="reset">Reiniciar</button>
+      </div>
+      <svg id="headstock" viewBox="0 0 320 380" aria-label="Clavijero del charango"></svg>
+      <p class="hint">Tocá una clavija para elegir esa cuerda y escuchar su nota.</p>
+    </section>
+
+    <section class="chromatic-info hidden" id="chromatic-info">
+      <p class="hint">Modo cromático: detecta cualquier nota entre 70 y 1200 Hz.</p>
+    </section>
+
+    <button id="start" class="start">Activar micrófono</button>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>
