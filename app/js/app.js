@@ -1,6 +1,6 @@
 /** Punto de entrada: conecta la interfaz con el afinador. */
 import { DEFAULT_A4, midiToFreq, noteName, scientificName } from './notes.js';
-import { PEGS, pegById, evaluate, classify, hint, InTuneTracker } from './tuning.js';
+import { STANDARD, pegsFor, pegById, evaluate, classify, hint, InTuneTracker } from './tuning.js';
 import { playPluck } from './synth.js';
 import { Tuner, MicUnavailableError } from './tuner.js';
 import { createHeadstock } from './headstock.js';
@@ -30,6 +30,7 @@ const ui = {
 const state = {
   mode: prefs.load('mode', 'charango'),
   a4: prefs.load('a4', DEFAULT_A4),
+  tuning: STANDARD,
   selected: null,
   detected: [],
   tuned: new Set(),
@@ -52,7 +53,7 @@ for (let c = -50; c <= 50; c += 5) {
 }
 
 // ---------- Clavijero ----------
-const headstock = createHeadstock($('headstock'), PEGS, pickPeg);
+const headstock = createHeadstock($('headstock'), pegsFor(state.tuning), pickPeg);
 const tracker = new InTuneTracker(400);
 
 function renderPegs() {
@@ -65,7 +66,7 @@ function pickPeg(id) {
   tracker.reset();
   renderPegs();
   try {
-    const ms = playPluck(getContext(), midiToFreq(pegById(id).midi, state.a4));
+    const ms = playPluck(getContext(), midiToFreq(pegById(id, state.tuning).midi, state.a4));
     tuner.muteFor(ms * 0.8);
     headstock.flash(id);
   } catch {
@@ -130,6 +131,7 @@ function showIdle() {
 function showPitch(freq) {
   const { target, cents, pegIds } = evaluate(freq, {
     mode: state.mode,
+    tuning: state.tuning,
     selectedPeg: state.selected,
     a4: state.a4,
   });

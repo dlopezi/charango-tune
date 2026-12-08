@@ -6,7 +6,11 @@
 
 **Status:** ready-for-agent
 
-- [ ] La estándar se define por sus 5 órdenes y produce las mismas 10 clavijas que hoy
-- [ ] La evaluación en modo automático y manual recibe la afinación como dato
-- [ ] Tests unitarios para la derivación de clavijas, incluida la octavada
-- [ ] Todos los tests existentes (unitarios y E2E) siguen pasando sin cambios de comportamiento
+- [x] La estándar se define por sus 5 órdenes y produce las mismas 10 clavijas que hoy
+- [x] La evaluación en modo automático y manual recibe la afinación como dato
+- [x] Tests unitarios para la derivación de clavijas, incluida la octavada
+- [x] Todos los tests existentes (unitarios y E2E) siguen pasando sin cambios de comportamiento
+
+## Comments
+
+Hecho: la estándar se define por sus 5 órdenes, `pegsFor` deriva las clavijas y `evaluate` recibe la afinación. 42 tests unitarios y 12 E2E en verde.

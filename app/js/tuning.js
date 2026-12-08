@@ -2,48 +2,72 @@
 import { centsFrom, freqToMidi } from './notes.js';
 
 /**
- * Afinación estándar G4 C5 E5 A4 E5 (temple natural), 10 cuerdas en 5 órdenes.
- * La 3ª orden lleva un Mi4 octavado. Las clavijas se listan como se ven en la
- * pala de frente: 5 por lado, de arriba hacia abajo.
+ * Una afinación se define por la nota MIDI de cada orden, de la 5ª a la 1ª.
+ * Estándar (temple natural): G4 C5 E5 A4 E5.
  */
-export const PEGS = Object.freeze([
-  { id: '3a', side: 'L', row: 0, course: 3, midi: 76 },
-  { id: '4b', side: 'L', row: 1, course: 4, midi: 72 },
-  { id: '4a', side: 'L', row: 2, course: 4, midi: 72 },
-  { id: '5b', side: 'L', row: 3, course: 5, midi: 67 },
-  { id: '5a', side: 'L', row: 4, course: 5, midi: 67 },
-  { id: '3b', side: 'R', row: 0, course: 3, midi: 64 },
-  { id: '2a', side: 'R', row: 1, course: 2, midi: 69 },
-  { id: '2b', side: 'R', row: 2, course: 2, midi: 69 },
-  { id: '1a', side: 'R', row: 3, course: 1, midi: 76 },
-  { id: '1b', side: 'R', row: 4, course: 1, midi: 76 },
-]);
+export const STANDARD = Object.freeze({
+  id: 'estandar',
+  name: 'Estándar',
+  courses: Object.freeze([67, 72, 76, 69, 76]),
+});
 
-export const TARGET_MIDIS = Object.freeze([...new Set(PEGS.map((p) => p.midi))].sort((a, b) => a - b));
+/**
+ * Disposición de las 10 clavijas como se ven en la pala de frente: 5 por lado,
+ * de arriba hacia abajo. La cuerda `3b` es la octavada de la 3ª orden.
+ */
+const LAYOUT = [
+  { id: '3a', side: 'L', row: 0, course: 3 },
+  { id: '4b', side: 'L', row: 1, course: 4 },
+  { id: '4a', side: 'L', row: 2, course: 4 },
+  { id: '5b', side: 'L', row: 3, course: 5 },
+  { id: '5a', side: 'L', row: 4, course: 5 },
+  { id: '3b', side: 'R', row: 0, course: 3, octaveDown: true },
+  { id: '2a', side: 'R', row: 1, course: 2 },
+  { id: '2b', side: 'R', row: 2, course: 2 },
+  { id: '1a', side: 'R', row: 3, course: 1 },
+  { id: '1b', side: 'R', row: 4, course: 1 },
+];
+
+/** Deriva las 10 clavijas de una afinación. */
+export function pegsFor(tuning) {
+  return LAYOUT.map(({ octaveDown, ...peg }) => ({
+    ...peg,
+    midi: tuning.courses[5 - peg.course] - (octaveDown ? 12 : 0),
+  }));
+}
+
+/** Notas distintas de una afinación, ordenadas. */
+export function targetMidisFor(tuning) {
+  return [...new Set(pegsFor(tuning).map((p) => p.midi))].sort((a, b) => a - b);
+}
+
+export const PEGS = Object.freeze(pegsFor(STANDARD));
+export const TARGET_MIDIS = Object.freeze(targetMidisFor(STANDARD));
 
 export const IN_TUNE_CENTS = 5;
 export const CLOSE_CENTS = 15;
 
-export const pegById = (id) => PEGS.find((p) => p.id === id);
+export const pegById = (id, tuning = STANDARD) => pegsFor(tuning).find((p) => p.id === id);
 
 /**
  * Decide la nota objetivo para una frecuencia.
  * @param {number} freq
- * @param {{mode: 'charango'|'chromatic', selectedPeg?: string|null, a4?: number}} opts
+ * @param {{mode: 'charango'|'chromatic', tuning?: {courses: number[]}, selectedPeg?: string|null, a4?: number}} opts
  * @returns {{target: number, cents: number, pegIds: string[]}}
  */
-export function evaluate(freq, { mode, selectedPeg = null, a4 = 440 }) {
+export function evaluate(freq, { mode, tuning = STANDARD, selectedPeg = null, a4 = 440 }) {
   const m = freqToMidi(freq, a4);
+  const pegs = pegsFor(tuning);
   let target;
   let pegIds = [];
   if (mode === 'chromatic') {
     target = Math.round(m);
   } else if (selectedPeg) {
-    target = pegById(selectedPeg).midi;
+    target = pegs.find((p) => p.id === selectedPeg).midi;
     pegIds = [selectedPeg];
   } else {
-    target = TARGET_MIDIS.reduce((a, b) => (Math.abs(m - b) < Math.abs(m - a) ? b : a));
-    pegIds = PEGS.filter((p) => p.midi === target).map((p) => p.id);
+    target = targetMidisFor(tuning).reduce((a, b) => (Math.abs(m - b) < Math.abs(m - a) ? b : a));
+    pegIds = pegs.filter((p) => p.midi === target).map((p) => p.id);
   }
   return { target, cents: centsFrom(freq, target, a4), pegIds };
 }

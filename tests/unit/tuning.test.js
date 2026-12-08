@@ -87,3 +87,39 @@ test('pegById', () => {
   assert.equal(pegById('3b').midi, 64);
   assert.equal(pegById('zz'), undefined);
 });
+
+// ---- Afinación como dato ----
+import { STANDARD, pegsFor, targetMidisFor } from '../../app/js/tuning.js';
+
+test('la estándar se define por sus 5 órdenes, de la 5ª a la 1ª', () => {
+  assert.deepEqual(STANDARD.courses, [67, 72, 76, 69, 76]);
+});
+
+test('pegsFor deriva las 10 clavijas de la estándar igual que antes', () => {
+  const byId = Object.fromEntries(pegsFor(STANDARD).map((p) => [p.id, p]));
+  assert.equal(Object.keys(byId).length, 10);
+  assert.deepEqual(
+    ['5a', '5b', '4a', '4b', '3a', '3b', '2a', '2b', '1a', '1b'].map((id) => byId[id].midi),
+    [67, 67, 72, 72, 76, 64, 69, 69, 76, 76],
+  );
+  assert.deepEqual(byId['3b'], { id: '3b', side: 'R', row: 0, course: 3, midi: 64 });
+});
+
+test('la octavada de la 3ª orden sigue a su par en cualquier afinación', () => {
+  const pegs = pegsFor({ id: 'x', courses: [65, 70, 74, 67, 74] });
+  assert.equal(pegs.find((p) => p.id === '3a').midi, 74);
+  assert.equal(pegs.find((p) => p.id === '3b').midi, 62);
+});
+
+test('targetMidisFor lista las notas distintas de una afinación', () => {
+  assert.deepEqual(targetMidisFor(STANDARD), [64, 67, 69, 72, 76]);
+});
+
+test('evaluate compara contra la afinación que recibe', () => {
+  const tuning = { id: 'x', courses: [65, 70, 74, 67, 74] };
+  const r = evaluate(midiToFreq(67), { mode: 'charango', tuning });
+  assert.equal(r.target, 67);
+  assert.deepEqual(r.pegIds.sort(), ['2a', '2b']);
+  const manual = evaluate(midiToFreq(67), { mode: 'charango', tuning, selectedPeg: '3b' });
+  assert.equal(manual.target, 62);
+});
