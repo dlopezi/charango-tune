@@ -52,6 +52,10 @@ npm start            # build + servidor en http://localhost:4173
 
 El micrófono solo funciona en `https` o en `localhost`.
 
+Cada commit corre automáticamente Prettier y ESLint sobre los archivos cambiados, más lint y tests unitarios (Husky + lint-staged). Los E2E corren en CI.
+
+En Claude Code, `.claude/settings.json` bloquea comandos de git destructivos (push forzado, `reset --hard`, `clean -f`, `branch -D`, `checkout .`).
+
 ## Tests
 
 ```sh
