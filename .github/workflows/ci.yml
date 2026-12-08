@@ -52,7 +52,9 @@ jobs:
 
   deploy:
     name: Publicar en GitHub Pages
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    # Apagado hasta que se active la variable del repo DEPLOY_PAGES=true
+    # (Settings → Secrets and variables → Actions → Variables).
+    if: vars.DEPLOY_PAGES == 'true' && github.event_name == 'push' && github.ref == 'refs/heads/main'
     needs: [quality, e2e]
     runs-on: ubuntu-latest
     permissions:

@@ -2,9 +2,7 @@
 
 [![CI / Deploy](https://github.com/dlopezi/charango-tune/actions/workflows/ci.yml/badge.svg)](https://github.com/dlopezi/charango-tune/actions/workflows/ci.yml)
 
-Afinador web para charango. Escucha por el micrófono, reconoce qué cuerda estás tocando y te dice si tenés que tensar o aflojar. Funciona en el navegador del celular, se puede instalar como app y anda sin conexión.
-
-**Demo:** https://dlopezi.github.io/charango-tune/
+Afinador web para charango. Escucha por el micrófono, reconoce qué cuerda estás tocando y te dice si tenés que tensar o aflojar. Funciona en el navegador, se puede instalar como app y anda sin conexión.
 
 <img src="docs/captura.png" alt="Captura del afinador detectando un La desafinado" width="320">
 
@@ -68,6 +66,11 @@ Los tests E2E generan tonos en WAV y se los pasan a Chrome como micrófono falso
 
 ## Deploy
 
-Cada push a `main` corre lint, tests unitarios y E2E en GitHub Actions y, si todo pasa, publica `dist/` en GitHub Pages. Los pull requests corren los mismos checks sin publicar.
+Por ahora la app se usa en local y **no se publica**. Cada push a `main` y cada pull request corren lint, tests unitarios y E2E en GitHub Actions.
 
-Configuración necesaria una sola vez: **Settings → Pages → Source: GitHub Actions**.
+El job de publicación en GitHub Pages ya está armado pero apagado. Para activarlo:
+
+1. **Settings → Pages → Source: GitHub Actions** (en un repo privado requiere GitHub Pro).
+2. **Settings → Secrets and variables → Actions → Variables**: crear `DEPLOY_PAGES` con valor `true`.
+
+Desde ahí, cada push a `main` que pase los tests se publica solo.
