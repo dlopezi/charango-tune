@@ -1,6 +1,20 @@
 /** Punto de entrada: conecta la interfaz con el afinador. */
 import { DEFAULT_A4, midiToFreq, noteName, scientificName } from './notes.js';
-import { TUNINGS, tuningById, pegsFor, pegById, evaluate, classify, hint, InTuneTracker } from './tuning.js';
+import {
+  TUNINGS,
+  tuningById,
+  CUSTOM_ID,
+  customFrom,
+  shiftCourse,
+  canShift,
+  parseCustom,
+  pegsFor,
+  pegById,
+  evaluate,
+  classify,
+  hint,
+  InTuneTracker,
+} from './tuning.js';
 import { playPluck } from './synth.js';
 import { Tuner, MicUnavailableError } from './tuner.js';
 import { createHeadstock } from './headstock.js';
@@ -26,12 +40,14 @@ const ui = {
   a4Down: $('a4-down'),
   a4Up: $('a4-up'),
   tuning: $('tuning'),
+  customEditor: $('custom-editor'),
 };
 
 const state = {
   mode: prefs.load('mode', 'charango'),
   a4: prefs.load('a4', DEFAULT_A4),
-  tuning: tuningById(prefs.load('tuning', null)),
+  custom: parseCustom(prefs.load('custom', null)),
+  tuning: null,
   selected: null,
   detected: [],
   tuned: new Set(),
@@ -54,6 +70,7 @@ for (let c = -50; c <= 50; c += 5) {
 }
 
 // ---------- Clavijero ----------
+state.tuning = tuningFromId(prefs.load('tuning', null));
 const headstock = createHeadstock($('headstock'), pegsFor(state.tuning), pickPeg);
 const tracker = new InTuneTracker(400);
 
@@ -76,20 +93,60 @@ function pickPeg(id) {
 }
 
 // ---------- Afinación ----------
-ui.tuning.innerHTML = TUNINGS.map((t) => `<option value="${t.id}">${t.name}</option>`).join('');
+const CUSTOM_OPTION = { id: CUSTOM_ID, name: 'Personalizada' };
+ui.tuning.innerHTML = [...TUNINGS, CUSTOM_OPTION]
+  .map((t) => `<option value="${t.id}">${t.name}</option>`)
+  .join('');
+
+function tuningFromId(id) {
+  if (id !== CUSTOM_ID) return tuningById(id);
+  state.custom ??= customFrom(state.tuning ?? tuningById(null));
+  return state.custom;
+}
+
+function renderCustomEditor() {
+  const t = state.tuning;
+  ui.customEditor.hidden = t.id !== CUSTOM_ID;
+  if (ui.customEditor.hidden) return;
+  ui.customEditor.innerHTML = [5, 4, 3, 2, 1]
+    .map((course) => {
+      const midi = t.courses[5 - course];
+      return `<div class="course-row" data-course="${course}">
+        <span class="course-label">${course}ª orden</span>
+        <button data-shift="-1" aria-label="Bajar ${course}ª orden" ${canShift(t, course, -1) ? '' : 'disabled'}>−</button>
+        <span class="course-note" aria-live="polite">${noteName(midi)} ${scientificName(midi)}</span>
+        <button data-shift="1" aria-label="Subir ${course}ª orden" ${canShift(t, course, 1) ? '' : 'disabled'}>+</button>
+      </div>`;
+    })
+    .join('');
+}
+
+ui.customEditor.addEventListener('click', (e) => {
+  const btn = e.target.closest('button[data-shift]');
+  if (!btn) return;
+  const course = Number(btn.closest('[data-course]').dataset.course);
+  state.custom = shiftCourse(state.tuning, course, Number(btn.dataset.shift));
+  prefs.save('custom', state.custom.courses);
+  setTuning(state.custom);
+  ui.customEditor
+    .querySelector(`[data-course="${course}"] button[data-shift="${btn.dataset.shift}"]`)
+    ?.focus();
+});
 
 function setTuning(tuning) {
   state.tuning = tuning;
   prefs.save('tuning', tuning.id);
+  if (tuning.id === CUSTOM_ID) prefs.save('custom', tuning.courses);
   ui.tuning.value = tuning.id;
   headstock.setPegs(pegsFor(tuning));
+  renderCustomEditor();
   state.tuned.clear();
   state.selected = null;
   ui.auto.checked = true;
   tracker.reset();
   showIdle();
 }
-ui.tuning.addEventListener('change', () => setTuning(tuningById(ui.tuning.value)));
+ui.tuning.addEventListener('change', () => setTuning(tuningFromId(ui.tuning.value)));
 
 ui.auto.addEventListener('change', () => {
   if (ui.auto.checked) state.selected = null;

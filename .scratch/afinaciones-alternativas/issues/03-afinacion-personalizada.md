@@ -6,10 +6,14 @@
 
 **Status:** ready-for-agent
 
-- [ ] Al elegir "Personalizada" por primera vez copia la afinación que estaba elegida
-- [ ] Cada orden sube o baja de a medio tono con − / +, y la octavada sigue a su par
-- [ ] Los botones se deshabilitan al llegar a ±5 semitonos de la estándar
-- [ ] Las clavijas, el tono de referencia y la detección usan la personalizada
-- [ ] La personalizada se recuerda al recargar
-- [ ] El editor es accesible con teclado y anuncia la nota resultante
-- [ ] Tests unitarios de los límites y E2E del editor
+- [x] Al elegir "Personalizada" por primera vez copia la afinación que estaba elegida
+- [x] Cada orden sube o baja de a medio tono con − / +, y la octavada sigue a su par
+- [x] Los botones se deshabilitan al llegar a ±5 semitonos de la estándar
+- [x] Las clavijas, el tono de referencia y la detección usan la personalizada
+- [x] La personalizada se recuerda al recargar
+- [x] El editor es accesible con teclado y anuncia la nota resultante
+- [x] Tests unitarios de los límites y E2E del editor
+
+## Comments
+
+Hecho. Mover una orden cuenta como cambio de afinación: borra los checks y vuelve a modo automático. 49 unitarios y 20 E2E en verde.
