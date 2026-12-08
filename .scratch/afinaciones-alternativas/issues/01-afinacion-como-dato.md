@@ -4,7 +4,7 @@
 
 **Blocked by:** None (can start immediately)
 
-**Status:** ready-for-agent
+**Status:** done
 
 - [x] La estándar se define por sus 5 órdenes y produce las mismas 10 clavijas que hoy
 - [x] La evaluación en modo automático y manual recibe la afinación como dato
