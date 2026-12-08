@@ -1,1 +1,7 @@
+node_modules/
+dist/
+playwright-report/
+test-results/
+tests/e2e/.audio/
+coverage/
 .DS_Store
