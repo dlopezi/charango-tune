@@ -11,6 +11,19 @@ export const STANDARD = Object.freeze({
   courses: Object.freeze([67, 72, 76, 69, 76]),
 });
 
+/** Toda la afinación estándar un tono abajo: F4 Bb4 D5 G4 D5. */
+export const ONE_STEP_DOWN = Object.freeze({
+  id: 'un-tono-abajo',
+  name: 'Un tono abajo',
+  courses: Object.freeze(STANDARD.courses.map((m) => m - 2)),
+});
+
+/** Afinaciones predefinidas, en el orden del selector. */
+export const TUNINGS = Object.freeze([STANDARD, ONE_STEP_DOWN]);
+
+/** Busca una afinación predefinida; si no existe, devuelve la estándar. */
+export const tuningById = (id) => TUNINGS.find((t) => t.id === id) ?? STANDARD;
+
 /**
  * Disposición de las 10 clavijas como se ven en la pala de frente: 5 por lado,
  * de arriba hacia abajo. La cuerda `3b` es la octavada de la 3ª orden.
