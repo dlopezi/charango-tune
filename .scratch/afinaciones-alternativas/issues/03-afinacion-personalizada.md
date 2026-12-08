@@ -4,7 +4,7 @@
 
 **Blocked by:** 02 (Selector de afinaciones predefinidas)
 
-**Status:** ready-for-agent
+**Status:** done
 
 - [x] Al elegir "Personalizada" por primera vez copia la afinación que estaba elegida
 - [x] Cada orden sube o baja de a medio tono con − / +, y la octavada sigue a su par

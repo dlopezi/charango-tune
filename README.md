@@ -70,11 +70,6 @@ Los tests E2E generan tonos en WAV y se los pasan a Chrome como micrófono falso
 
 ## Deploy
 
-Por ahora la app se usa en local y **no se publica**. Cada push a `main` y cada pull request corren lint, tests unitarios y E2E en GitHub Actions.
+La app está publicada en **https://dlopezi.github.io/charango-tune/**.
 
-El job de publicación en GitHub Pages ya está armado pero apagado. Para activarlo:
-
-1. **Settings → Pages → Source: GitHub Actions** (en un repo privado requiere GitHub Pro).
-2. **Settings → Secrets and variables → Actions → Variables**: crear `DEPLOY_PAGES` con valor `true`.
-
-Desde ahí, cada push a `main` que pase los tests se publica solo.
+Cada push a `main` y cada pull request corren lint, tests unitarios y E2E en GitHub Actions. Cada push a `main` que pase los tests se publica solo en GitHub Pages (requiere **Settings → Pages → Source: GitHub Actions**).

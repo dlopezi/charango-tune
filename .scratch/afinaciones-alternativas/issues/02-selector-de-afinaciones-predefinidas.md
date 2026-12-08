@@ -4,7 +4,7 @@
 
 **Blocked by:** 01 (Afinación como dato)
 
-**Status:** ready-for-agent
+**Status:** done
 
 - [x] El selector aparece en modo Charango y no en Cromático
 - [x] Con "Un tono abajo", las clavijas muestran Fa, Sib, Re, Sol, Re y la octavada Re4
