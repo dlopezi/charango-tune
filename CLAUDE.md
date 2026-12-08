@@ -9,11 +9,11 @@ Afinador web para charango (HTML, CSS y JavaScript sin dependencias en producci√
 
 ### Issue tracker
 
-Los issues y specs viven en GitHub Issues de `dlopezi/charango-tune` (se usan con `gh`). See `docs/agents/issue-tracker.md`.
+Los issues y specs viven como archivos markdown locales en `.scratch/<feature>/`. See `docs/agents/issue-tracker.md`.
 
 ### Triage labels
 
-Las cinco etiquetas por defecto: `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`. See `docs/agents/triage-labels.md`.
+Los cinco estados por defecto, en una l√≠nea `Status:` de cada tarea: `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`. See `docs/agents/triage-labels.md`.
 
 ### Domain docs
 
