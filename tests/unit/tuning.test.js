@@ -1,0 +1,89 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { PEGS, TARGET_MIDIS, evaluate, classify, hint, InTuneTracker, pegById } from '../../app/js/tuning.js';
+import { midiToFreq } from '../../app/js/notes.js';
+
+test('el charango tiene 10 cuerdas en 5 órdenes de a pares', () => {
+  assert.equal(PEGS.length, 10);
+  assert.equal(new Set(PEGS.map((p) => p.id)).size, 10);
+  for (let c = 1; c <= 5; c++) assert.equal(PEGS.filter((p) => p.course === c).length, 2);
+  assert.equal(PEGS.filter((p) => p.side === 'L').length, 5);
+});
+
+test('afinación estándar G4 C5 E5 A4 E5 con Mi4 octavado en la 3ª', () => {
+  const byCourse = (c) =>
+    PEGS.filter((p) => p.course === c)
+      .map((p) => p.midi)
+      .sort();
+  assert.deepEqual(byCourse(5), [67, 67]);
+  assert.deepEqual(byCourse(4), [72, 72]);
+  assert.deepEqual(byCourse(3), [64, 76]);
+  assert.deepEqual(byCourse(2), [69, 69]);
+  assert.deepEqual(byCourse(1), [76, 76]);
+  assert.deepEqual(TARGET_MIDIS, [64, 67, 69, 72, 76]);
+});
+
+test('modo automático elige la cuerda más cercana', () => {
+  const r = evaluate(midiToFreq(67) * 1.01, { mode: 'charango' });
+  assert.equal(r.target, 67);
+  assert.deepEqual(r.pegIds.sort(), ['5a', '5b']);
+  assert.ok(r.cents > 15 && r.cents < 20);
+});
+
+test('modo automático: Mi5 marca la 1ª y la 3ª orden', () => {
+  const r = evaluate(midiToFreq(76), { mode: 'charango' });
+  assert.deepEqual(r.pegIds.sort(), ['1a', '1b', '3a']);
+});
+
+test('modo manual compara contra la clavija elegida aunque esté lejos', () => {
+  const r = evaluate(midiToFreq(67), { mode: 'charango', selectedPeg: '4a' });
+  assert.equal(r.target, 72);
+  assert.deepEqual(r.pegIds, ['4a']);
+  assert.ok(Math.abs(r.cents + 500) < 1e-6);
+});
+
+test('modo cromático redondea a la nota más cercana', () => {
+  const r = evaluate(midiToFreq(70) * 2 ** (30 / 1200), { mode: 'chromatic' });
+  assert.equal(r.target, 70);
+  assert.deepEqual(r.pegIds, []);
+});
+
+test('usa la referencia de La4 configurada', () => {
+  const r = evaluate(432, { mode: 'charango', a4: 432 });
+  assert.equal(r.target, 69);
+  assert.ok(Math.abs(r.cents) < 1e-9);
+});
+
+test('classify y hint', () => {
+  assert.equal(classify(0), 'in-tune');
+  assert.equal(classify(-5), 'in-tune');
+  assert.equal(classify(12), 'close');
+  assert.equal(classify(-40), 'off');
+  assert.equal(hint(2), '¡Afinado!');
+  assert.equal(hint(-20), 'Tensá la cuerda ↑');
+  assert.equal(hint(20), 'Aflojá la cuerda ↓');
+  assert.equal(hint(-80), 'Muy bajo: tensá ↑');
+  assert.equal(hint(80), 'Muy alto: aflojá ↓');
+});
+
+test('InTuneTracker confirma después de sostener la nota', () => {
+  const t = new InTuneTracker(400);
+  assert.equal(t.update('G', 1, 0), false);
+  assert.equal(t.update('G', 2, 200), false);
+  assert.equal(t.update('G', -1, 401), true);
+  assert.equal(t.update('G', 0, 900), false, 'dispara una sola vez');
+});
+
+test('InTuneTracker se reinicia si se desafina o cambia de nota', () => {
+  const t = new InTuneTracker(400);
+  t.update('G', 0, 0);
+  t.update('G', 30, 300);
+  assert.equal(t.update('G', 0, 450), false);
+  assert.equal(t.update('A', 0, 900), false);
+  assert.equal(t.update('A', 0, 1300), true);
+});
+
+test('pegById', () => {
+  assert.equal(pegById('3b').midi, 64);
+  assert.equal(pegById('zz'), undefined);
+});
