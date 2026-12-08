@@ -261,6 +261,25 @@ h1 {
   padding: 10px 8px 8px;
 }
 
+.tuning-select {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 4px 8px 6px;
+  font-size: 0.95rem;
+}
+
+.tuning-select select {
+  min-height: 40px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--card-2);
+  color: var(--fg);
+  font: inherit;
+}
+
 .head-bar {
   display: flex;
   justify-content: space-between;

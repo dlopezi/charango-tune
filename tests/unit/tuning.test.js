@@ -123,3 +123,24 @@ test('evaluate compara contra la afinación que recibe', () => {
   const manual = evaluate(midiToFreq(67), { mode: 'charango', tuning, selectedPeg: '3b' });
   assert.equal(manual.target, 62);
 });
+
+// ---- Afinaciones predefinidas ----
+import { ONE_STEP_DOWN, TUNINGS, tuningById } from '../../app/js/tuning.js';
+
+test('un tono abajo es Fa4 Sib4 Re5 Sol4 Re5 con Re4 octavado', () => {
+  assert.deepEqual(ONE_STEP_DOWN.courses, [65, 70, 74, 67, 74]);
+  assert.equal(pegsFor(ONE_STEP_DOWN).find((p) => p.id === '3b').midi, 62);
+});
+
+test('las predefinidas son estándar y un tono abajo, en ese orden', () => {
+  assert.deepEqual(
+    TUNINGS.map((t) => t.name),
+    ['Estándar', 'Un tono abajo'],
+  );
+});
+
+test('tuningById vuelve a la estándar si el id no existe', () => {
+  assert.equal(tuningById('un-tono-abajo'), ONE_STEP_DOWN);
+  assert.equal(tuningById('nada'), STANDARD);
+  assert.equal(tuningById(undefined), STANDARD);
+});

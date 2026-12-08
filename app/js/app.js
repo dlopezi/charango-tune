@@ -1,6 +1,6 @@
 /** Punto de entrada: conecta la interfaz con el afinador. */
 import { DEFAULT_A4, midiToFreq, noteName, scientificName } from './notes.js';
-import { STANDARD, pegsFor, pegById, evaluate, classify, hint, InTuneTracker } from './tuning.js';
+import { TUNINGS, tuningById, pegsFor, pegById, evaluate, classify, hint, InTuneTracker } from './tuning.js';
 import { playPluck } from './synth.js';
 import { Tuner, MicUnavailableError } from './tuner.js';
 import { createHeadstock } from './headstock.js';
@@ -25,12 +25,13 @@ const ui = {
   a4: $('a4'),
   a4Down: $('a4-down'),
   a4Up: $('a4-up'),
+  tuning: $('tuning'),
 };
 
 const state = {
   mode: prefs.load('mode', 'charango'),
   a4: prefs.load('a4', DEFAULT_A4),
-  tuning: STANDARD,
+  tuning: tuningById(prefs.load('tuning', null)),
   selected: null,
   detected: [],
   tuned: new Set(),
@@ -73,6 +74,22 @@ function pickPeg(id) {
     /* sin audio: la selección igual funciona */
   }
 }
+
+// ---------- Afinación ----------
+ui.tuning.innerHTML = TUNINGS.map((t) => `<option value="${t.id}">${t.name}</option>`).join('');
+
+function setTuning(tuning) {
+  state.tuning = tuning;
+  prefs.save('tuning', tuning.id);
+  ui.tuning.value = tuning.id;
+  headstock.setPegs(pegsFor(tuning));
+  state.tuned.clear();
+  state.selected = null;
+  ui.auto.checked = true;
+  tracker.reset();
+  showIdle();
+}
+ui.tuning.addEventListener('change', () => setTuning(tuningById(ui.tuning.value)));
 
 ui.auto.addEventListener('change', () => {
   if (ui.auto.checked) state.selected = null;
@@ -203,6 +220,7 @@ ui.mic.addEventListener('click', () => (tuner.running ? stopMic() : startMic()))
 
 // ---------- Inicio ----------
 setA4(state.a4);
+setTuning(state.tuning);
 setMode(state.mode);
 
 if ('serviceWorker' in navigator && window.isSecureContext) {

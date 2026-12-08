@@ -57,16 +57,11 @@ export function createHeadstock(svg, pegs, onPick) {
     el('circle', { cx: post, cy: y, r: 6, class: 'hs-post' }, svg);
     const string = el('line', { x1: post, y1: y, x2: NUT_X[p.id], y2: NUT_Y + 2, class: 'string' }, svg);
 
-    const label = `${p.course}ª orden, ${noteName(p.midi)} ${scientificName(p.midi)}`;
-    const g = el(
-      'g',
-      { class: 'peg', role: 'button', tabindex: 0, 'aria-label': label, 'data-peg': p.id },
-      svg,
-    );
-    el('title', {}, g).textContent = label;
+    const g = el('g', { class: 'peg', role: 'button', tabindex: 0, 'data-peg': p.id }, svg);
+    const title = el('title', {}, g);
     el('circle', { class: 'badge', cx: knob, cy: y, r: 24 }, g);
-    el('text', { class: 'name', x: knob, y: y + 1 }, g).textContent = noteName(p.midi);
-    el('text', { class: 'oct', x: knob, y: y + 13 }, g).textContent = scientificName(p.midi);
+    const name = el('text', { class: 'name', x: knob, y: y + 1 }, g);
+    const oct = el('text', { class: 'oct', x: knob, y: y + 13 }, g);
     const check = el('g', { class: 'check' }, g);
     el('circle', { cx: knob + 17, cy: y - 17, r: 8 }, check);
     el('path', { d: `M${knob + 13},${y - 17} l3,3 l5,-6` }, check);
@@ -78,10 +73,24 @@ export function createHeadstock(svg, pegs, onPick) {
         onPick(p.id);
       }
     });
-    nodes[p.id] = { g, string };
+    nodes[p.id] = { g, string, name, oct, title, course: p.course };
   }
 
+  /** Muestra las notas de una afinación en las clavijas. */
+  function setPegs(next) {
+    for (const p of next) {
+      const n = nodes[p.id];
+      const label = `${n.course}ª orden, ${noteName(p.midi)} ${scientificName(p.midi)}`;
+      n.name.textContent = noteName(p.midi);
+      n.oct.textContent = scientificName(p.midi);
+      n.title.textContent = label;
+      n.g.setAttribute('aria-label', label);
+    }
+  }
+  setPegs(pegs);
+
   return {
+    setPegs,
     /** @param {{selected: string|null, detected: string[], tuned: Set<string>}} state */
     render({ selected, detected, tuned }) {
       for (const [id, { g, string }] of Object.entries(nodes)) {
