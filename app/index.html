@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Afinador de charango</title>
+    <meta
+      name="description"
+      content="Afinador online para charango: detecta cada cuerda con el micrófono, te dice si tensar o aflojar y reproduce la nota de referencia. Incluye modo cromático."
+    />
+    <meta name="theme-color" content="#14110f" />
+    <meta property="og:title" content="Afinador de charango" />
+    <meta property="og:description" content="Afiná tu charango desde el navegador, sin instalar nada." />
+    <meta property="og:type" content="website" />
+    <link rel="icon" href="icons/icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="stylesheet" href="css/styles.css" />
+    <script type="module" src="js/app.js"></script>
+  </head>
+  <body>
+    <main>
+      <header>
+        <h1>Afinador de charango</h1>
+        <div class="modes" role="tablist" aria-label="Modo">
+          <button data-mode="charango" role="tab" class="active" aria-selected="true">Charango</button>
+          <button data-mode="chromatic" role="tab" aria-selected="false">Cromático</button>
+        </div>
+      </header>
+
+      <section class="display" aria-label="Lectura del afinador">
+        <div class="meter" aria-hidden="true">
+          <div class="ticks" id="ticks"></div>
+          <div class="target-line"></div>
+          <div class="bubble" id="bubble"><span id="note">–</span></div>
+        </div>
+        <p class="status" id="status" role="status" aria-live="polite">Activá el micrófono para empezar</p>
+        <p class="freq" id="freq">&nbsp;</p>
+        <button id="mic" class="mic">Activar micrófono</button>
+      </section>
+
+      <section class="head" id="head" aria-label="Cuerdas">
+        <div class="head-bar">
+          <label class="switch">
+            <input type="checkbox" id="auto" checked />
+            <span class="slider" aria-hidden="true"></span>
+            <span>Automático</span>
+          </label>
+          <button class="link" id="reset">Reiniciar</button>
+        </div>
+        <svg id="headstock" role="group" aria-label="Clavijero del charango"></svg>
+        <p class="hint">Tocá una clavija para elegir esa cuerda y escuchar su nota.</p>
+      </section>
+
+      <section class="card chromatic-info" id="chromatic-info" hidden>
+        <p class="hint">Modo cromático: detecta cualquier nota entre 70 y 1200 Hz.</p>
+      </section>
+
+      <footer>
+        <div class="calib">
+          <span>Referencia La4</span>
+          <button id="a4-down" aria-label="Bajar referencia">−</button>
+          <span id="a4" class="a4">440 Hz</span>
+          <button id="a4-up" aria-label="Subir referencia">+</button>
+        </div>
+        <p class="tuning-note">Afinación estándar: Sol · Do · Mi · La · Mi (G4 C5 E5 A4 E5)</p>
+      </footer>
+    </main>
+  </body>
+</html>
