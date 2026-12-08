@@ -24,6 +24,38 @@ export const TUNINGS = Object.freeze([STANDARD, ONE_STEP_DOWN]);
 /** Busca una afinación predefinida; si no existe, devuelve la estándar. */
 export const tuningById = (id) => TUNINGS.find((t) => t.id === id) ?? STANDARD;
 
+/** Cuántos semitonos puede alejarse cada orden de la estándar en la personalizada. */
+export const MAX_SHIFT = 5;
+export const CUSTOM_ID = 'personalizada';
+
+const withinLimit = (courses) => courses.every((m, i) => Math.abs(m - STANDARD.courses[i]) <= MAX_SHIFT);
+
+/** Crea la afinación personalizada a partir de otra afinación. */
+export function customFrom(tuning) {
+  return { id: CUSTOM_ID, name: 'Personalizada', courses: [...tuning.courses] };
+}
+
+/** ¿Se puede mover la orden `course` (1 a 5) `delta` semitonos sin pasar el límite? */
+export function canShift(tuning, course, delta) {
+  const i = 5 - course;
+  return Math.abs(tuning.courses[i] + delta - STANDARD.courses[i]) <= MAX_SHIFT;
+}
+
+/** Devuelve una copia con la orden `course` movida `delta` semitonos, si no pasa el límite. */
+export function shiftCourse(tuning, course, delta) {
+  if (!canShift(tuning, course, delta)) return tuning;
+  const courses = [...tuning.courses];
+  courses[5 - course] += delta;
+  return { ...tuning, courses };
+}
+
+/** Reconstruye la personalizada guardada; devuelve null si no es válida. */
+export function parseCustom(stored) {
+  const ok =
+    Array.isArray(stored) && stored.length === 5 && stored.every(Number.isInteger) && withinLimit(stored);
+  return ok ? { ...customFrom({ courses: stored }) } : null;
+}
+
 /**
  * Disposición de las 10 clavijas como se ven en la pala de frente: 5 por lado,
  * de arriba hacia abajo. La cuerda `3b` es la octavada de la 3ª orden.

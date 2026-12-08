@@ -144,3 +144,40 @@ test('tuningById vuelve a la estándar si el id no existe', () => {
   assert.equal(tuningById('nada'), STANDARD);
   assert.equal(tuningById(undefined), STANDARD);
 });
+
+// ---- Afinación personalizada ----
+import { customFrom, shiftCourse, canShift, parseCustom, MAX_SHIFT } from '../../app/js/tuning.js';
+
+test('la personalizada arranca copiando la afinación dada', () => {
+  const c = customFrom(ONE_STEP_DOWN);
+  assert.equal(c.id, 'personalizada');
+  assert.equal(c.name, 'Personalizada');
+  assert.deepEqual(c.courses, [65, 70, 74, 67, 74]);
+});
+
+test('shiftCourse mueve una orden de a medio tono sin tocar las demás', () => {
+  const c = shiftCourse(customFrom(STANDARD), 1, -2);
+  assert.deepEqual(c.courses, [67, 72, 76, 69, 74]);
+  assert.equal(pegsFor(shiftCourse(c, 3, 1)).find((p) => p.id === '3b').midi, 65);
+});
+
+test('cada orden se limita a ±5 semitonos de la estándar', () => {
+  assert.equal(MAX_SHIFT, 5);
+  let c = customFrom(STANDARD);
+  for (let i = 0; i < 8; i++) c = shiftCourse(c, 5, 1);
+  assert.equal(c.courses[0], 72);
+  assert.equal(canShift(c, 5, 1), false);
+  assert.equal(canShift(c, 5, -1), true);
+  let d = customFrom(STANDARD);
+  for (let i = 0; i < 8; i++) d = shiftCourse(d, 2, -1);
+  assert.equal(d.courses[3], 64);
+  assert.equal(canShift(d, 2, -1), false);
+});
+
+test('parseCustom valida lo guardado y descarta lo inválido', () => {
+  assert.deepEqual(parseCustom([65, 70, 74, 67, 74]).courses, [65, 70, 74, 67, 74]);
+  assert.equal(parseCustom(null), null);
+  assert.equal(parseCustom([67, 72]), null);
+  assert.equal(parseCustom([67, 72, 76, 69, 99]), null);
+  assert.equal(parseCustom(['a', 72, 76, 69, 76]), null);
+});
